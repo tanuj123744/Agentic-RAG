@@ -1,6 +1,5 @@
 from pathlib import Path
-import pymupdf
-import re
+import pymupdf 
 
 
 def load_text_file(file_path):
