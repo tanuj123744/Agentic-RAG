@@ -1,0 +1,13 @@
+Machine learning models learn patterns from data instead of following hand-written rules. 
+A model is trained by adjusting its parameters so that its predictions get closer to the correct answers on the training data. 
+Overfitting occurs when a model learns the training data too closely, including its noise, and then performs poorly on new data. 
+Underfitting is the opposite problem: the model is too simple to capture the real pattern. 
+Regularization reduces overfitting by penalizing overly complex models during training. 
+L2 regularization adds the squared size of the weights to the loss, which keeps the weights small. 
+Cross-validation estimates how well a model generalizes by training and testing it on different splits of the data. 
+Gradient descent is the optimization method that updates the parameters step by step in the direction that reduces the loss. 
+The learning rate controls the size of each step: too large and training diverges, too small and training is very slow. 
+Retrieval-Augmented Generation, or RAG, gives a language model access to external documents. 
+The documents are split into chunks, each chunk is converted into an embedding, and the embeddings are stored in a vector database. 
+At question time, the system embeds the question, retrieves the most similar chunks, and asks the language model to answer using only those chunks. 
+This reduces hallucination because the answer is grounded in retrieved evidence.
