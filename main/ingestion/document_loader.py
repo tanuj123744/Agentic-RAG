@@ -1,12 +1,12 @@
 from pathlib import Path
 import pymupdf 
 
+SUPPORTED_EXTENSIONS = {".txt", ".pdf"}
 
 def load_text_file(file_path):
     path = Path(file_path)
 
-    with open(path, "r", encoding="utf-8") as file:
-        text = file.read()
+    text = path.read_text(encoding="utf-8")
 
     return [{
         "text": text,
@@ -21,21 +21,23 @@ def load_text_file(file_path):
 def load_pdf(file_path):
     path = Path(file_path)
 
-    document = pymupdf.open(file_path)
-
     pages = []
 
-    for page_number, page in enumerate(document):
-        pages.append({
-            "text": page.get_text(),
-            "metadata": {
-                "source": path.name,
-                "page": page_number + 1,
-                "characters" : len(page.get_text())
-            }
-        })
+    # "with" closes the file even if an error happens halfway through.
+    with pymupdf.open(path) as document:
 
-    document.close()
+        for page_number, page in enumerate(document, start=1):
+            text = page.get_text()
+
+            pages.append({
+                "text": text,
+                "metadata": {
+                    "source": path.name,
+                    "file_type": ".pdf",
+                    "page": page_number,
+                    "characters" : len(text)
+                }
+            })
 
     return pages
 
@@ -43,11 +45,16 @@ def load_pdf(file_path):
 def load_document(file_path):
     path = Path(file_path)
 
-    if path.suffix == ".txt":
-        return load_text_file(file_path)
+    # ".PDF" and ".pdf" should be treated the same.
+    extension = path.suffix.lower()
 
-    elif path.suffix == ".pdf":
-        return load_pdf(file_path)
+    if extension == ".txt":
+        return load_text_file(path)
 
-    else:
-        raise ValueError(f"Unsupported file type: {path.suffix}")
+    elif extension == ".pdf":
+        return load_pdf(path)
+
+    raise ValueError(
+        f"Unsupported file type: '{path.suffix}'. "
+        f"Supported: {', '.join(sorted(SUPPORTED_EXTENSIONS))}"
+    )
