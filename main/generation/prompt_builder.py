@@ -1,47 +1,42 @@
+NO_ANSWER_MESSAGE = ("I don't have enough information in the uploaded documents to answer that.")
+
+SYSTEM_PROMPT = f"""You are a helpful knowledge assistant.
+Answer the user's question using only the information in the context.
+The context is a list of numbered passages from the user's documents.
+Do not use outside knowledge, and do not invent facts.
+If the context does not contain enough information, reply exactly:
+"{NO_ANSWER_MESSAGE}"
+Keep the answer clear and concise."""
+
+
 def build_context(results):
+    """
+    Turn retrieved chunks into one numbered text block:
 
-    context_parts = []
+    [1] Source: notes.pdf, page 2
+    <chunk text>
+    """
 
-    for result in results:
+    parts = []
 
-        source = result["metadata"]["source"]
-        chunk_id = result["metadata"]["chunk_id"]
+    for number, result in enumerate(results, start=1):
 
-        context_parts.append(
-            f"""
-            Source: {source}
-            Chunk ID: {chunk_id}
+        metadata = result.get("metadata", {})
+        source = metadata.get("source", "unknown")
 
-            Content:
-            {result["text"]}
-            """
-        )
+        location = f", page {metadata['page']}" if "page" in metadata else ""
 
-    return "\n\n".join(context_parts)
+        parts.append(f"[{number}] Source: {source}{location}\n{result['text']}")
+
+    return "\n\n".join(parts)
 
 
 def build_prompt(query, context):
 
-    system_prompt = """
-    You are a helpful knowledge assistant.
+    user_prompt = (
+        f"Context:\n{context}\n\n"
+        f"Question: {query}\n\n"
+        "Answer:"
+    )
 
-    Answer the user's question using only the
-    information provided in the context.
-
-    Do not invent information or make unsupported claims.
-
-    If the context does not contain sufficient information,
-    clearly say that you do not have enough information.
-    """
-
-    user_prompt = f"""
-    Context:
-    {context}
-
-    Question:
-    {query}
-
-    Answer:
-    """
-
-    return system_prompt, user_prompt
+    return SYSTEM_PROMPT, user_prompt
